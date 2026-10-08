@@ -1,0 +1,14 @@
+/.worktrees/
+/.subactor/leases/
+/.subactor/sessions/
+/.subactor/recovery/
+/.subactor/receipts/
+/.subactor/cache/
+/.subactor/snapshots/
+/.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+/dist/
+/build/
