@@ -98,6 +98,29 @@ def test_activation_failure_restores_original_and_records_rollback(recovery):
     assert any("CheckpointRollback" in cmd for cmd in runner.commands)
 
 
+def test_portable_plan_roundtrips_actual_nmcli_offline_parser(recovery):
+    """Check the real parser without a daemon, root access or NIC changes."""
+    import shutil
+    import subprocess
+    import configparser
+    if not shutil.which("nmcli"):
+        pytest.skip("NetworkManager nmcli required for its offline parser check")
+    engine, _ = recovery
+    args = ["nmcli", "--offline", "connection", "add", "type", "ethernet",
+            "con-name", "fixpi-parser-check"]
+    for key, value in engine.plan()["desired"].items():
+        args.extend([key, value])
+    result = subprocess.run(args, capture_output=True, text=True, timeout=10)
+    assert result.returncode == 0, result.stderr
+    profile = configparser.ConfigParser(interpolation=None)
+    profile.read_string(result.stdout)
+    assert profile["match"]["interface-name"] == "eth*;en*;"
+    assert profile["ipv4"]["method"] == "auto"
+    assert profile["ipv4"]["dhcp-client-id"] == "perm-mac"
+    assert "mac-address" not in profile["ethernet"]
+    assert "interface-name" not in profile["connection"]
+
+
 @pytest.mark.parametrize("reason", ["mac", "phy", "expired", "carrier"])
 def test_changed_target_phy_or_stale_plan_cannot_mutate(recovery, reason):
     engine, runner = recovery; p = engine.plan()

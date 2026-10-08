@@ -175,7 +175,7 @@ class NetworkRecovery:
         s = self.snapshot(interface, profile_uuid)
         desired = {"connection.interface-name": "", "connection.autoconnect": "yes",
                    "connection.autoconnect-priority": "100", "connection.autoconnect-retries": "0",
-                   "match.interface-name": "eth*;en*", "802-3-ethernet.mac-address": "",
+                   "match.interface-name": "eth*,en*", "802-3-ethernet.mac-address": "",
                    "802-3-ethernet.cloned-mac-address": "permanent", "ipv4.method": "auto",
                    "ipv4.dhcp-client-id": "perm-mac", "ipv4.dhcp-hostname": s["hostname"],
                    "ipv6.method": "auto", "ipv6.addr-gen-mode": "eui64",
