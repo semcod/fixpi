@@ -17,10 +17,18 @@ test -d "$bundle_dir/wheelhouse"
 grep -q 'Raspberry Pi' /proc/device-tree/model
 command -v nmcli >/dev/null
 command -v busctl >/dev/null
+for binary in fixpi fixpi-mcp; do
+    if [ -e "/usr/local/bin/$binary" ] || [ -L "/usr/local/bin/$binary" ]; then
+        if [ "$(readlink "/usr/local/bin/$binary" || true)" != "/opt/fixpi/venv/bin/$binary" ]; then
+            echo "Existing /usr/local/bin/$binary belongs to another installation; preserve it." >&2
+            exit 1
+        fi
+    fi
+done
 getent group fixpi >/dev/null || groupadd --system fixpi
 install -d -o root -g root -m 0755 /opt/fixpi
 python3 -m venv /opt/fixpi/venv
-/opt/fixpi/venv/bin/python -m pip install --no-index --find-links="$bundle_dir/wheelhouse" semcod-fixpi
+/opt/fixpi/venv/bin/python -m pip install --force-reinstall --no-index --find-links="$bundle_dir/wheelhouse" semcod-fixpi
 install -o root -g root -m 0644 "$bundle_dir/systemd/fixpi.service" /etc/systemd/system/fixpi.service
 install -o root -g root -m 0644 "$bundle_dir/systemd/fixpi.socket" /etc/systemd/system/fixpi.socket
 if [ -n "$local_user" ]; then usermod -a -G fixpi "$local_user"; fi
