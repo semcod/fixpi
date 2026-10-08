@@ -6,7 +6,7 @@ case "$bundle_dir" in /*) ;; *) echo 'Use an absolute bundle path.' >&2; exit 1;
 test -f "$bundle_dir/SHA256SUMS"
 cd "$bundle_dir"
 sha256sum --check --strict SHA256SUMS
-"$bundle_dir/install-local.sh" "$bundle_dir" "${FIXPI_LOCAL_USER:-}"
+sh "$bundle_dir/install-local.sh" "$bundle_dir" "${FIXPI_LOCAL_USER:-}"
 /opt/fixpi/venv/bin/python - <<'PY'
 import httpx
 with httpx.Client(transport=httpx.HTTPTransport(uds='/run/fixpi/fixpi.sock'),

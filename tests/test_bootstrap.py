@@ -15,7 +15,7 @@ def test_bootstrap_verifies_offline_bundle_before_native_install(tmp_path, tampe
     # A deliberate installer failure ends execution before any daemon, /opt,
     # group, service or network action. The real bootstrap is unmodified.
     installer.write_text('#!/bin/sh\nset -eu\nprintf "%s\\n" "$1" "$2" > "$FIXPI_TEST_RECEIPT"\nexit 23\n')
-    installer.chmod(0o755)
+    installer.chmod(0o644)  # Copying through another filesystem may lose +x.
     wheel = bundle / "fixture.whl"
     wheel.write_bytes(b"offline test artifact")
     (bundle / "SHA256SUMS").write_text("".join(
