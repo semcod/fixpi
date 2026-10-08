@@ -7,6 +7,7 @@ case "$bundle_dir" in /*) ;; *) echo 'Use an absolute bundle path.' >&2; exit 1;
 mkdir -p "$bundle_dir/wheelhouse" "$bundle_dir/systemd"
 python3 -m pip wheel --no-deps --wheel-dir "$bundle_dir/wheelhouse" .
 python3 -m pip download --only-binary=:all: --platform manylinux2014_aarch64 --platform manylinux_2_28_aarch64 --implementation cp --python-version "$target_python" --dest "$bundle_dir/wheelhouse" "$bundle_dir"/wheelhouse/semcod_fixpi-*.whl
-cp systemd/fixpi.service systemd/fixpi.socket "$bundle_dir/systemd/"
-cp scripts/install-local.sh "$bundle_dir/install-local.sh"
+cp systemd/fixpi.service systemd/fixpi.socket systemd/fixpi-bootstrap.service "$bundle_dir/systemd/"
+cp scripts/install-local.sh scripts/bootstrap-local.sh "$bundle_dir/"
+(cd "$bundle_dir" && find wheelhouse systemd -type f -print | sort | xargs sha256sum; cd "$bundle_dir" && sha256sum install-local.sh bootstrap-local.sh) > "$bundle_dir/SHA256SUMS"
 echo "Offline Raspberry Pi bundle prepared: $bundle_dir"

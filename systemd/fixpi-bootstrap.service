@@ -1,0 +1,16 @@
+[Unit]
+Description=Install FixPi offline on the Raspberry Pi host
+After=local-fs.target NetworkManager.service
+RequiresMountsFor=/opt/fixpi
+ConditionPathExists=/opt/fixpi/bundle/SHA256SUMS
+ConditionPathExists=!/opt/fixpi/install-complete
+
+[Service]
+Type=oneshot
+User=root
+ExecStart=/opt/fixpi/bundle/bootstrap-local.sh
+TimeoutStartSec=180
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

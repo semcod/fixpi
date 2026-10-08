@@ -3,7 +3,7 @@
   "schema": "wellmanifest.docs/document/v1",
   "id": "network-recovery",
   "kind": "information",
-  "version": 1,
+  "version": 2,
   "title": "Local Raspberry Pi network recovery",
   "status": "accepted",
   "owner": "semcod/fixpi",
@@ -11,7 +11,7 @@
   "created": "2026-10-08",
   "updated": "2026-10-08",
   "review_after": "2026-10-22",
-  "source_revision": "a73d95ec451f6d55497600ac305ecbde892ec798",
+  "source_revision": "e03dc67c7a914c213ab3fedc6c0a0e7aede0a49f",
   "affected_repositories": [
     "semcod/fixpi"
   ],
@@ -49,7 +49,7 @@ Build the offline bundle on a connected development machine, selecting the targe
 sh scripts/build-offline-bundle.sh /absolute/private/rpi5-bundle 313
 ```
 
-The bundle contains the universal FixPi wheel, dependencies downloaded for aarch64, service/socket files and installer. On the Pi host, with python3-venv, NetworkManager, Avahi and busctl installed:
+The bundle contains the universal FixPi wheel, dependencies downloaded for aarch64, service/socket files, installer, first-boot bootstrap and SHA-256 file manifest. The bootstrap checks every bundled artifact, installs with the native Pi Python, checks socket health and saves a read-only diagnosis before marking installation complete. It does not apply network changes at boot. On the Pi host, with python3-venv, NetworkManager, Avahi and busctl installed:
 
 ```sh
 sudo sh /absolute/rpi5-bundle/install-local.sh /absolute/rpi5-bundle pi
@@ -58,6 +58,8 @@ sudo sh /absolute/rpi5-bundle/install-local.sh /absolute/rpi5-bundle pi
 The installer creates a dedicated `/opt/fixpi/venv`, the fixpi group and a systemd socket. Socket activation supplies fd 3; mode 0660 and the group control local access. There is no public TCP listener and no requirement for a LAN address or TLS to call this host-local service. A user added to the group must reopen its session. Keep the old `pyfunc/fixpi` package in another environment because both tools use the fixpi CLI/import namespace.
 
 Include C2004's optional `compose.fixpi.yml` overlay alongside the existing Compose inputs. It mounts `/run/fixpi` read-only into the backend and configures FIXPI_SOCKET. The directory must already exist; Compose must not create a substitute directory. The current backend image runs as root and can connect to the permissioned socket; a future non-root image needs the actual host fixpi group added explicitly. No Docker socket or host network namespace is granted to the backend. Follow C2004's runtime lease procedure before recreating services.
+
+On the observed rootless Podman target, C2004 uses Quadlets rather than Compose. Bounded drop-ins mount the local socket and the new router files; `GroupAdd=keep-groups` with crun retains authorized host supplementary groups. Offline staging must preserve original units, image IDs and dirty source. Order the bootstrap before that local user manager so new group membership is present, and validate generated units at the next native boot. Frontend assets built from published C2004 f331c44 are architecture independent; an offline bind does not rebuild or alter stored ARM images.
 
 Menu migration `012_add_fixpi_network_menu` inserts an idempotent entry in existing DevTools menus. It preserves custom entries. A direct link on the DevTools page is also available. Every proxy operation requires an authenticated C2004 system session. Missing service/socket returns an explicit unavailable message; it does not fall back to the backend container's network.
 
@@ -90,12 +92,12 @@ After a lost response use `fixpi network status PLAN_UUID` or â€œOdczytaj wynikâ
 <!-- docs:section evidence -->
 ## Verification and remaining deployment work
 
-Tests cover stale old-MAC/static-subnet configuration, profile mutation and rollback, missing PHY/carrier, changed target, expired/repeated plans, injection/path rejection, schema digests, REST/URI/NL dispatch and an actual in-process MCP protocol client. C2004 tests cover session authorization, Unix-socket transport, absent daemon, menu migration on a database copy, UI gating, safe text rendering and URL selection state. No physical Ethernet was changed by these tests.
+Tests cover stale old-MAC/static-subnet configuration, profile mutation and rollback, missing PHY/carrier, changed target, expired/repeated plans, injection/path rejection, schema digests, REST/URI/NL dispatch and an actual in-process MCP protocol client. C2004 tests cover session authorization, Unix-socket transport, absent daemon, menu migration on isolated synthetic SQLite tables, UI gating, safe text rendering and URL selection state. No physical Ethernet was changed by these tests.
 
 <!-- docs:section limitations -->
 ## Limits of the observed result
 
-The observed first DisplayNet board remains unavailable in LAN and the repaired SD stays in that board. The reachable MASKFLEET runs a different root UUID. Install and observe this release on the actual DisplayNet only after regaining host or offline SD access. The deployed protected Validator registry did not contain semcod/fixpi at the initial observation; independent CI/publication must be registered and observed before claiming a merge. RPi service installation, real recovery, fleet TLS and full hardware/C2004 acceptance have not been inferred from local tests.
+The repaired SD returned to the PC, with root UUID 493d6733-2a8b-482b-b39f-a7ecc1ce8863 verified. Its latest saved boot detects the Broadcom PHY but has no Ethernet carrier. The earlier missing-PHY message belongs to a different saved boot. Filesystem checking after journal replay succeeds. The reachable MASKFLEET runs a different root UUID. An offline install staged on this SD still requires a native boot and actual acceptance; staging is not proof of a working daemon or Ethernet. The deployed protected Validator registry did not contain semcod/fixpi at the initial observation; independent CI/publication must be registered and observed before claiming a merge. RPi service installation, real recovery, fleet TLS and full hardware/C2004 acceptance have not been inferred from local tests.
 
 <!-- docs:section next_actions -->
 ## Next actions

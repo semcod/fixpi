@@ -26,4 +26,6 @@ install -o root -g root -m 0644 "$bundle_dir/systemd/fixpi.socket" /etc/systemd/
 if [ -n "$local_user" ]; then usermod -a -G fixpi "$local_user"; fi
 systemctl daemon-reload
 systemctl enable --now fixpi.socket
+ln -sfn /opt/fixpi/venv/bin/fixpi /usr/local/bin/fixpi
+ln -sfn /opt/fixpi/venv/bin/fixpi-mcp /usr/local/bin/fixpi-mcp
 echo 'FixPi installed. Add the C2004 compose.fixpi.yml overlay and reopen the local session for group membership.'
