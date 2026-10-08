@@ -1,0 +1,54 @@
+{
+  "schema": "fixpi.contract-adoption/v1",
+  "sources": [
+    {
+      "repository": "wellmanifest/nl-dsl-llm",
+      "revision": "0210ce8d5ba17e43a3d2415c88ec5d066edfe881",
+      "path": "schemas/dsl-command.schema.json",
+      "adopted_path": "wellmanifest/dsl-command.schema.json",
+      "sha256": "3096c0b172d8f0a420e66032b30b3eb04dd033a63fca6aa0a497c33b3ce01acb"
+    },
+    {
+      "repository": "wellmanifest/nl-dsl-llm",
+      "revision": "0210ce8d5ba17e43a3d2415c88ec5d066edfe881",
+      "path": "schemas/dsl-result.schema.json",
+      "adopted_path": "wellmanifest/dsl-result.schema.json",
+      "sha256": "4220360c7347f54f97bb24678079881dbbd8dbe41d3450901a8b76be2d97ea3e"
+    },
+    {
+      "repository": "wellmanifest/nl-dsl-llm",
+      "revision": "0210ce8d5ba17e43a3d2415c88ec5d066edfe881",
+      "path": "schemas/api-contract.schema.json",
+      "adopted_path": "wellmanifest/api-contract.schema.json",
+      "sha256": "ffc07fa362c3d1c9c15492e9501705e8e75181eda6facf2f77f8a523a5c20059"
+    },
+    {
+      "repository": "wellmanifest/nl-dsl-llm",
+      "revision": "0210ce8d5ba17e43a3d2415c88ec5d066edfe881",
+      "path": "schemas/mcp-contract.schema.json",
+      "adopted_path": "wellmanifest/mcp-contract.schema.json",
+      "sha256": "67cdcaf6b650cf30aebd0c722924f7c24899073c3b9c921795a69cf1c69c8579"
+    },
+    {
+      "repository": "wellmanifest/nl-dsl-llm",
+      "revision": "0210ce8d5ba17e43a3d2415c88ec5d066edfe881",
+      "path": "schemas/nl-query.schema.json",
+      "adopted_path": "wellmanifest/nl-query.schema.json",
+      "sha256": "ab897c5d43bc2948f8a120d85a1ba2ca6bfc87b42dda762b60003d6c59c93d57"
+    },
+    {
+      "repository": "wellmanifest/nl-api-llm",
+      "revision": "1d54150bcda25321f4c3c5502f35adf8a4881a4e",
+      "path": "schemas/api-registry.schema.json",
+      "adopted_path": "wellmanifest/api-registry.schema.json",
+      "sha256": "376b1df368fcf5af1fc16c1df530f3963196c5b983150f6593affa36e2dc8d4d"
+    },
+    {
+      "repository": "wellmanifest/nl-uri-dsl-llm",
+      "revision": "2de9cab701466f4928f93e20269057aed7d6a237",
+      "path": "schemas/process-uri.schema.json",
+      "adopted_path": "wellmanifest/process-uri.schema.json",
+      "sha256": "a18c2f779dfebc9d993ea0e4f011eed62cc33dc4a7d6aeb8cd27d87928e03835"
+    }
+  ]
+}

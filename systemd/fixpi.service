@@ -1,0 +1,21 @@
+[Unit]
+Description=Local Raspberry Pi network diagnosis and recovery (fixos)
+Requires=fixpi.socket
+After=NetworkManager.service
+
+[Service]
+Type=simple
+User=root
+Group=fixpi
+ExecStart=/opt/fixpi/venv/bin/fixpi serve --fd 3
+StateDirectory=fixpi
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+Restart=on-failure
+TimeoutStopSec=10
