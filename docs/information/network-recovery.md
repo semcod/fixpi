@@ -3,7 +3,7 @@
   "schema": "wellmanifest.docs/document/v1",
   "id": "network-recovery",
   "kind": "information",
-  "version": 2,
+  "version": 3,
   "title": "Local Raspberry Pi network recovery",
   "status": "accepted",
   "owner": "semcod/fixpi",
@@ -11,7 +11,7 @@
   "created": "2026-10-08",
   "updated": "2026-10-08",
   "review_after": "2026-10-22",
-  "source_revision": "e03dc67c7a914c213ab3fedc6c0a0e7aede0a49f",
+  "source_revision": "355f63a1e655936062b132b7e829f747e594c099",
   "affected_repositories": [
     "semcod/fixpi"
   ],
@@ -29,7 +29,7 @@
 
 FixPi provides local network diagnosis and a bounded DHCP repair on Raspberry Pi systems managed by NetworkManager. All adapters use one dispatcher and the `fixos.orchestrator.executor.CommandExecutor` dependency. No SSH agent, generic executor or LLM repair engine is copied from the existing `pyfunc/fixpi` checkout, whose unrelated work remains untouched.
 
-The implementation and synthetic recovery/adapter tests are available locally. Installation on the unreachable DisplayNet, an actual board/card comparison and protected publication of this new repository remain separate work. A successful test fixture is not proof that the physical Pi's Ethernet is working.
+FixPi is installed and running on the intended DisplayNet RPi5. Its Ethernet has carrier, DHCP and named SSH/HTTP reachability through `displaynet.local`. C2004 network DevTools is deployed on the development PC and Pi. The current selected profile already has the desired portable settings, so its fresh plan contains no changes and no physical repair was applied. Protected publication of this new repository remains pending PLF-3009; runtime deployment and source merge are separate results.
 
 <!-- docs:section scope -->
 ## Scope and boundaries
@@ -49,7 +49,7 @@ Build the offline bundle on a connected development machine, selecting the targe
 sh scripts/build-offline-bundle.sh /absolute/private/rpi5-bundle 313
 ```
 
-The bundle contains the universal FixPi wheel, dependencies downloaded for aarch64, service/socket files, installer, first-boot bootstrap and SHA-256 file manifest. The bootstrap checks every bundled artifact, installs with the native Pi Python, checks socket health and saves a read-only diagnosis before marking installation complete. It does not apply network changes at boot. On the Pi host, with python3-venv, NetworkManager, Avahi and busctl installed:
+The bundle contains the universal FixPi wheel, dependencies downloaded for aarch64, service/socket files, installer, first-boot bootstrap and SHA-256 file manifest. The bootstrap checks every bundled artifact, invokes the installer through `sh` even if a copy lost executable mode, installs with the native Pi Python, checks socket health and saves a read-only diagnosis before marking installation complete. The builder explicitly installs both scripts with mode 0755. A real shell execution test covers a bundle path containing spaces, a non-executable installer and a tampered artifact; syntax checking alone did not catch the earlier bootstrap defect. It does not apply network changes at boot. On the Pi host, with python3-venv, NetworkManager, Avahi and busctl installed:
 
 ```sh
 sudo sh /absolute/rpi5-bundle/install-local.sh /absolute/rpi5-bundle pi
@@ -59,7 +59,7 @@ The installer creates a dedicated `/opt/fixpi/venv`, the fixpi group and a syste
 
 Include C2004's optional `compose.fixpi.yml` overlay alongside the existing Compose inputs. It mounts `/run/fixpi` read-only into the backend and configures FIXPI_SOCKET. The directory must already exist; Compose must not create a substitute directory. The current backend image runs as root and can connect to the permissioned socket; a future non-root image needs the actual host fixpi group added explicitly. No Docker socket or host network namespace is granted to the backend. Follow C2004's runtime lease procedure before recreating services.
 
-On the observed rootless Podman target, C2004 uses Quadlets rather than Compose. Bounded drop-ins mount the local socket and the new router files; `GroupAdd=keep-groups` with crun retains authorized host supplementary groups. Offline staging must preserve original units, image IDs and dirty source. Order the bootstrap before that local user manager so new group membership is present, and validate generated units at the next native boot. Frontend assets built from published C2004 f331c44 are architecture independent; an offline bind does not rebuild or alter stored ARM images.
+On the observed rootless Podman target, C2004 uses Quadlets rather than Compose. Bounded drop-ins mount the local socket and the new router files; `GroupAdd=keep-groups` with crun retains authorized host supplementary groups. Offline staging must preserve original units, image IDs and dirty source. Generated units and actual socket access from the running backend were verified on the Pi. This target has an owned socket override `SocketGroup=pi`, after verifying that the primary pi group has no additional members; root owns the socket with mode 0660. This permits its already-running user manager to connect without reboot or session group refresh. Generic installation uses the fixpi group. The frontend override invokes nginx directly because the stored image entrypoint otherwise tries to modify read-only mounted assets. Frontend assets built from published C2004 f331c44 are architecture independent; an offline bind does not rebuild or alter stored ARM images.
 
 Menu migration `012_add_fixpi_network_menu` inserts an idempotent entry in existing DevTools menus. It preserves custom entries. A direct link on the DevTools page is also available. Every proxy operation requires an authenticated C2004 system session. Missing service/socket returns an explicit unavailable message; it does not fall back to the backend container's network.
 
@@ -92,14 +92,25 @@ After a lost response use `fixpi network status PLAN_UUID` or â€œOdczytaj wynikâ
 <!-- docs:section evidence -->
 ## Verification and remaining deployment work
 
-Tests cover stale old-MAC/static-subnet configuration, profile mutation and rollback, missing PHY/carrier, changed target, expired/repeated plans, injection/path rejection, schema digests, REST/URI/NL dispatch and an actual in-process MCP protocol client. C2004 tests cover session authorization, Unix-socket transport, absent daemon, menu migration on isolated synthetic SQLite tables, UI gating, safe text rendering and URL selection state. No physical Ethernet was changed by these tests.
+Twenty FixPi tests cover stale old-MAC/static-subnet configuration, profile mutation and rollback, missing PHY/carrier, changed target, expired/repeated plans, injection/path rejection, schema digests, REST/URI/NL dispatch, an in-process MCP protocol client, the real nmcli offline parser and shell bootstrap execution. The CLI uses comma-separated `eth*,en*` for nmcli; semicolons belong to keyfile serialization, not this CLI argument. C2004 tests cover session authorization, Unix-socket transport, absent daemon, menu migration on isolated synthetic SQLite tables, UI gating, safe text rendering and URL selection state. Native acceptance on 2026-10-08 verified:
+
+- Root UUID `493d6733-2a8b-482b-b39f-a7ecc1ce8863`, boot ID `4c7e6787-a614-44c8-ae18-d483a2e10a24`, MAC `88:a2:9e:de:cb:20` and carrier 1. The existing trusted displaynet.local SSH host key was checked; no address was stored in configuration.
+- An offline bundle with 48 ARM/universal wheels installed with the native Pi Python. Bootstrap, socket and daemon are active; the read-only first-boot diagnosis and install-complete marker exist.
+- Native CLI diagnosis and planning succeeded with no blockers; the existing profile required no changes. A real selected-device NetworkManager checkpoint was created with a 120-second timeout and destroyed without modifying or activating a profile.
+- The official MCP SDK client connected through actual SSH stdio to `fixpi-mcp`, listed all five tools and called network_diagnose successfully against the host daemon.
+- The rootless C2004 backend reached the host Unix socket and received HTTP 200 health. The Pi frontend and API health responded through the canonical hostname. Local and Pi builds identify published C2004 commit f331c44.
+- Actual Chromium acceptance on both PCs returned page HTTP 200, displayed the diagnosis control, kept apply disabled and recorded no JavaScript page errors. Anonymous diagnosis returned HTTP 401 on both. A system-password session is required; authenticated browser repair was not claimed or bypassed.
+
+Private deployment receipts and screenshots are kept under the C2004 primary checkout's ignored `.subactor/receipts/PLF-3007-*` paths. No physical Ethernet configuration was changed by acceptance. The menu migration was tested on synthetic SQLite only; the actual application database was preserved and the deployed DevTools root supplies its direct link.
 
 <!-- docs:section limitations -->
 ## Limits of the observed result
 
-The repaired SD returned to the PC, with root UUID 493d6733-2a8b-482b-b39f-a7ecc1ce8863 verified. Its latest saved boot detects the Broadcom PHY but has no Ethernet carrier. The earlier missing-PHY message belongs to a different saved boot. Filesystem checking after journal replay succeeds. The reachable MASKFLEET runs a different root UUID. An offline install staged on this SD still requires a native boot and actual acceptance; staging is not proof of a working daemon or Ethernet. The deployed protected Validator registry did not contain semcod/fixpi at the initial observation; independent CI/publication must be registered and observed before claiming a merge. RPi service installation, real recovery, fleet TLS and full hardware/C2004 acceptance have not been inferred from local tests.
+The current native boot detects Ethernet and has carrier and DHCP. Earlier saved missing-PHY or no-carrier boots are distinct observations; they do not prove a MAC mismatch or a permanent board fault. Reaching this Pi now does not prove every fleet device, VLAN or moved board/card combination works.
+
+The independent protected Validator preflight still reports PUBLICATION_PROFILE_MISSING for semcod/fixpi, authority NONE and no execution/merge permission. Request PLF-3009 preserves the required next action. C2004 integration f331c44 was published on main; FixPi branch commits remain local and no FixPi PR or remote merge exists. Fleet-wide TLS and the broad hardcoded-address audit remain separate PLF-2987 work. These C2004 frontends currently use HTTP; the host-local FixPi Unix socket has no LAN listener.
 
 <!-- docs:section next_actions -->
 ## Next actions
 
-Complete independent publication registration and build the exact validated release. Install the offline bundle on the intended Pi, mount its socket into C2004, apply the tested menu migration and verify read-only diagnosis first. Perform real repair only with a fresh identity-bound plan; a missing PHY remains a physical investigation. Record actual target identity, carrier, DHCP, named reachability and deployment independently of synthetic tests.
+Complete the independent protected publication registration through PLF-3009 and publish the validated FixPi source through that controller. Keep future offline bundles built from the corrected scripts. Use a fresh identity-bound plan only when a real repair is needed; reconcile status after a lost response. Complete authenticated system-session acceptance when its existing credentials are available, and continue the separate fleet discovery/TLS work without treating this host's acceptance as fleet-wide completion.
