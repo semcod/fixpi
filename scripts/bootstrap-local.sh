@@ -1,8 +1,10 @@
 #!/bin/sh
 # Native first boot installation from a verified, offline bundle on the Pi.
 set -eu
-bundle_dir=/opt/fixpi/bundle
-test -f "$bundle_dir/SHA256SUMS"+cd "$bundle_dir"
+bundle_dir=${1:-/opt/fixpi/bundle}
+case "$bundle_dir" in /*) ;; *) echo 'Use an absolute bundle path.' >&2; exit 1;; esac
+test -f "$bundle_dir/SHA256SUMS"
+cd "$bundle_dir"
 sha256sum --check --strict SHA256SUMS
 "$bundle_dir/install-local.sh" "$bundle_dir" "${FIXPI_LOCAL_USER:-}"
 /opt/fixpi/venv/bin/python - <<'PY'
