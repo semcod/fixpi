@@ -27,3 +27,7 @@ sudo sh /absolute/rpi5-bundle/install-local.sh /absolute/rpi5-bundle pi
 ```
 
 Source ticket: [PLF-3007 / C2004 #475](https://github.com/maskservice/c2004/issues/475). Local source and tests do not establish RPi deployment or independent publication.
+
+## License
+
+Apache-2.0
